@@ -6,10 +6,7 @@ Proyek backend REST API + Web UI untuk belajar **Go (Golang)** menggunakan stand
 
 ```text
 .
-├── api/
-│   ├── index.go                   # Entry point Vercel Serverless Function (memakai PostgreSQL)
-│   └── index_test.go              # Unit test entrypoint Vercel
-├── cmd/server/main.go             # Entry point server lokal (SQLite default, atau Postgres jika DATABASE_URL diisi)
+├── cmd/server/main.go             # Entry point server (lokal SQLite/Postgres & terdeteksi otomatis oleh Vercel Go runtime)
 ├── internal/
 │   ├── shortener/
 │   │   ├── code.go                # Generator kode random base62 & validasi URL / custom code
@@ -32,7 +29,6 @@ Proyek backend REST API + Web UI untuk belajar **Go (Golang)** menggunakan stand
 ├── .env.example                   # Contoh konfigurasi environment variables
 ├── .gitignore
 ├── go.mod
-├── vercel.json                    # Konfigurasi rewrite semua route ke /api/index
 └── README.md
 ```
 
@@ -53,7 +49,7 @@ Server berjalan default di `http://localhost:8080`. Buka alamat tersebut di brow
 | `DATABASE_URL` | *(kosong)*              | Connection string PostgreSQL/Supabase. Jika kosong, server lokal pakai SQLite |
 | `PORT`         | `8080`                  | Port HTTP server lokal                                                     |
 | `DB_PATH`      | `shortener.db`          | Lokasi file database SQLite (jika `DATABASE_URL` kosong)                   |
-| `BASE_URL`     | `http://localhost:8080` | Base URL untuk `short_url` (di Vercel kosongkan agar otomatis deteksi domain) |
+| `BASE_URL`     | *(otomatis)*            | Base URL untuk `short_url` (otomatis dari host request jika dikosongkan)    |
 
 Contoh menjalankan lokal langsung terhubung ke Supabase:
 
@@ -84,7 +80,7 @@ go run ./cmd/server
      ```
    - File `.env` dan `*.db` otomatis diabaikan oleh `.gitignore`.
 3. **Import ke Vercel:**
-   - Buka [vercel.com](https://vercel.com) → **Add New Project** → pilih repository GitHub kamu.
+   - Buka [vercel.com](https://vercel.com) → **Add New Project** → pilih repository GitHub kamu (Vercel otomatis mendeteksi `cmd/server/main.go` lewat native Go runtime preset).
    - Masuk ke **Settings -> Environment Variables**, tambahkan:
      - Name: `DATABASE_URL`
      - Value: connection string Supabase Transaction Pooler (port `6543`) tadi.

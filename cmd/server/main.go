@@ -20,7 +20,7 @@ func main() {
 	port := envOrDefault("PORT", "8080")
 	dbPath := envOrDefault("DB_PATH", "shortener.db")
 	databaseURL := os.Getenv("DATABASE_URL")
-	baseURL := envOrDefault("BASE_URL", "http://localhost:"+port)
+	baseURL := os.Getenv("BASE_URL")
 
 	var (
 		st      store.Store
@@ -60,7 +60,7 @@ func main() {
 	defer stop()
 
 	go func() {
-		logger.Info("starting url shortener server", "addr", srv.Addr, "base_url", baseURL, "storage", storage)
+		logger.Info("starting url shortener server", "addr", srv.Addr, "base_url", envOrDefault("BASE_URL", "auto"), "storage", storage)
 		if err := srv.ListenAndServe(); err != nil && !errors.Is(err, http.ErrServerClosed) {
 			logger.Error("http server error", "error", err)
 			stop()
