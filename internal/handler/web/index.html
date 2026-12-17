@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GoLink — URL Shortener</title>
+  <link rel="stylesheet" href="/static/styles.css">
+  <script src="/static/app.js" defer></script>
+</head>
+<body>
+  <div class="page">
+    <header class="header">
+      <div class="brand">
+        <div class="logo" aria-hidden="true">Go</div>
+        <div>
+          <h1>GoLink</h1>
+          <p class="subtitle">URL Shortener sederhana berbasis Go <code>net/http</code> + SQLite</p>
+        </div>
+      </div>
+      <div class="status-pill" id="server-status" aria-live="polite">
+        <span class="status-dot" aria-hidden="true"></span>
+        <span id="server-status-text">Memeriksa server...</span>
+      </div>
+    </header>
+
+    <main class="main">
+      <section class="card" aria-labelledby="shorten-heading">
+        <h2 id="shorten-heading" class="card-title">Pendekkan URL Baru</h2>
+        <form id="shorten-form" class="shorten-form" novalidate>
+          <div class="field">
+            <label for="url-input">URL Panjang</label>
+            <input
+              id="url-input"
+              name="url"
+              type="url"
+              required
+              autocomplete="off"
+              placeholder="https://contoh.com/halaman-yang-sangat-panjang"
+            >
+          </div>
+
+          <div class="field">
+            <label for="custom-code-input">
+              Kode Kustom <span class="optional">(opsional, 3–32 karakter)</span>
+            </label>
+            <div class="prefix-group">
+              <span class="prefix-label" id="host-prefix">localhost:8080/</span>
+              <input
+                id="custom-code-input"
+                name="custom_code"
+                type="text"
+                minlength="3"
+                maxlength="32"
+                autocomplete="off"
+                placeholder="kode-kustom"
+              >
+            </div>
+          </div>
+
+          <div class="form-actions">
+            <button type="submit" id="submit-btn" class="btn btn-primary">
+              Pendekkan URL
+            </button>
+          </div>
+        </form>
+
+        <div id="form-error" class="alert alert-error hidden" role="alert"></div>
+
+        <div id="result-box" class="result-box hidden" aria-live="polite">
+          <div class="result-info">
+            <span class="result-label">Short URL berhasil dibuat:</span>
+            <a id="result-link" href="#" target="_blank" rel="noopener noreferrer" class="result-link"></a>
+          </div>
+          <button type="button" id="copy-result-btn" class="btn btn-secondary">Salin</button>
+        </div>
+      </section>
+
+      <section class="stats-row" aria-label="Ringkasan statistik">
+        <div class="stat-card">
+          <span class="stat-label">Total Short URLs</span>
+          <strong class="stat-value" id="total-urls">0</strong>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">Total Klik</span>
+          <strong class="stat-value" id="total-clicks">0</strong>
+        </div>
+        <div class="stat-actions">
+          <button type="button" id="refresh-btn" class="btn btn-ghost">Refresh</button>
+        </div>
+      </section>
+
+      <section class="card" aria-labelledby="list-heading">
+        <div class="list-header">
+          <h2 id="list-heading" class="card-title">Daftar Short URL</h2>
+          <div class="search-wrap">
+            <label for="search-input" class="sr-only">Cari kode atau URL</label>
+            <input
+              id="search-input"
+              type="search"
+              placeholder="Cari kode atau URL..."
+              autocomplete="off"
+            >
+          </div>
+        </div>
+
+        <div id="empty-state" class="empty-state hidden">
+          Belum ada short URL tersimpan. Masukkan URL di atas untuk membuat yang pertama.
+        </div>
+
+        <div class="table-wrap" id="table-wrap">
+          <table class="url-table">
+            <thead>
+              <tr>
+                <th>Short URL</th>
+                <th>URL Asli</th>
+                <th>Klik</th>
+                <th>Dibuat</th>
+                <th class="col-actions">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="url-table-body"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="toast-container" class="toast-container" aria-live="polite" aria-atomic="true"></div>
+</body>
+</html>
