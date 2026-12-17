@@ -21,6 +21,8 @@ var (
 
 // Handler is the Vercel Go Serverless Function entrypoint.
 func Handler(w http.ResponseWriter, r *http.Request) {
+	restoreRequestPath(r)
+
 	h, err := getOrInitRouter()
 	if err != nil {
 		w.Header().Set("Content-Type", "application/json; charset=utf-8")
@@ -30,6 +32,29 @@ func Handler(w http.ResponseWriter, r *http.Request) {
 	}
 
 	h.ServeHTTP(w, r)
+}
+
+func restoreRequestPath(r *http.Request) {
+	q := r.URL.Query()
+	if origPath := q.Get("__path"); origPath != "" {
+		q.Del("__path")
+		r.URL.RawQuery = q.Encode()
+
+		if !strings.HasPrefix(origPath, "/") {
+			origPath = "/" + origPath
+		}
+		for strings.HasPrefix(origPath, "//") {
+			origPath = origPath[1:]
+		}
+		r.URL.Path = origPath
+		r.URL.RawPath = ""
+		return
+	}
+
+	if r.URL.Path == "/api/index" {
+		r.URL.Path = "/"
+		r.URL.RawPath = ""
+	}
 }
 
 func getOrInitRouter() (http.Handler, error) {
